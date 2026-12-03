@@ -77,6 +77,25 @@
     }
 
     :focus-visible { outline: 1px solid #fff; outline-offset: 3px; }
+
+    /* Hairline figure: dark only, white hairlines on the site's near-black */
+    #qh-figure {
+      --hairline-plate: #0a0a0a;
+      --hairline-hi: #ffffff;
+      --hairline-edge: #8a8a90;
+      --hairline-mid: #4d4d53;
+      --hairline-lo: #303035;
+      --hairline-stroke: 1;
+    }
+    /* Card figures: same family, quieter, so the hero stays the main visual */
+    .qh-card-fig {
+      --hairline-plate: #0a0a0a;
+      --hairline-hi: #d4d4d4;
+      --hairline-edge: #626268;
+      --hairline-mid: #3c3c41;
+      --hairline-lo: #28282c;
+      --hairline-stroke: 0.9;
+    }
   </style>
 </head>
 
@@ -87,9 +106,10 @@
     <nav class="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8" aria-label="Main">
       <a href="#top" class="text-[15px] font-medium tracking-tight">quiet hours ai</a>
       <div class="hidden items-center gap-8 text-sm text-neutral-400 md:flex">
+        <a href="#solutions" class="transition-colors hover:text-white">Solutions</a>
         <a href="#how" class="transition-colors hover:text-white">How it works</a>
-        <a href="#demo" class="transition-colors hover:text-white">Demo</a>
-        <a href="#offer" class="transition-colors hover:text-white">Free trial</a>
+        <a href="#pilot" class="transition-colors hover:text-white">Pilot</a>
+        <a href="#contact" class="transition-colors hover:text-white">Contact</a>
       </div>
       <a href="#contact" class="rounded-md border border-white/20 px-4 py-2 text-sm transition-colors hover:border-white/50 hover:bg-white/5">Get in touch</a>
     </nav>
@@ -98,104 +118,148 @@
   <main id="top">
 
     <!-- 1. HERO -->
-    <section class="relative flex min-h-[100svh] flex-col overflow-hidden">
-      <canvas id="field" class="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true"></canvas>
-      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_45%_at_25%_55%,rgba(10,10,10,0.75),transparent)]" aria-hidden="true"></div>
+    <section class="relative overflow-hidden lg:flex lg:min-h-[92svh] lg:flex-col">
+      <!-- Particle wave: a faint band along the bottom, behind both panels -->
+      <canvas id="field" class="pointer-events-none absolute inset-x-0 bottom-0 h-[30%] w-full opacity-[0.22]" aria-hidden="true"></canvas>
 
-      <div class="relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 pb-16 pt-24 sm:px-8 sm:pt-28">
-        <div class="flex items-start justify-between gap-6">
-          <ul class="space-y-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-400">
-            <li>/ AI receptionist</li>
-            <li>/ Instagram DMs</li>
-            <li>/ Booking automation</li>
-          </ul>
-          <p class="hidden max-w-[17rem] text-right text-sm leading-relaxed text-neutral-400 sm:block">
-            For nail salons, beauty clinics and other appointment-based businesses.
-          </p>
+      <div class="relative mx-auto flex w-full max-w-6xl flex-col lg:flex-1 px-5 pb-12 pt-24 sm:px-8 lg:pb-14 lg:pt-28">
+        <div class="mt-8 grid items-center gap-10 lg:mt-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-8">
+          <!-- Left panel: the words -->
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-400">/ Built for salons &amp; beauty clinics</p>
+            <h1 class="mt-10 text-[44px] font-medium leading-[0.98] tracking-[-0.045em] sm:mt-12 sm:text-7xl lg:text-[clamp(40px,3.8vw,58px)]">
+              <span class="block text-white lg:whitespace-nowrap">Never miss a booking.</span>
+              <span class="block text-neutral-500">Even at 2am.</span>
+            </h1>
+            <p class="mt-6 max-w-lg text-base leading-relaxed text-neutral-300 sm:text-lg">
+              Custom AI receptionists and intelligent websites that handle customer enquiries, capture booking requests and keep your business connected after hours.
+            </p>
+            <a href="#demo" class="mt-8 inline-flex items-center gap-2 rounded-md bg-white px-6 py-3.5 text-[15px] font-medium text-ink transition-transform hover:-translate-y-px active:translate-y-0">
+              See it in action
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 2v10M3 8l4 4 4-4" stroke="currentColor" stroke-width="1.4"/></svg>
+            </a>
+          </div>
+
+          <!-- Right panel: the Hairline figure (receptionist.js on the kernel in /hairline) -->
+          <figure class="relative mx-auto w-full max-w-[560px] lg:max-w-none">
+            <p id="qh-status" class="mb-1 text-right font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500 lg:-mb-2">/ <time id="qh-time">02:14</time> AM · Salon closed · AI online</p>
+            <div id="qh-figure" data-figure="receptionist" class="w-full lg:-ml-[14%] lg:w-[128%]"></div>
+            <figcaption id="qh-read" class="mt-1 text-right lg:-mt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500" aria-live="off">/ Your DMs, answered</figcaption>
+          </figure>
         </div>
 
-        <div class="mt-14 sm:mt-20 lg:mt-24">
-          <h1 class="text-[44px] font-medium leading-[0.98] tracking-[-0.045em] sm:text-7xl lg:text-[104px]">
-            <span class="block text-white">Never miss a booking.</span>
-            <span class="block text-neutral-500">Even at 2am.</span>
-          </h1>
-          <p class="mt-6 max-w-md text-base leading-relaxed text-neutral-300 sm:text-lg">
-            An AI assistant that answers your Instagram DMs, shares prices and sends booking requests straight to you.
-          </p>
-          <a href="#demo" class="mt-8 inline-flex items-center gap-2 rounded-md bg-white px-6 py-3.5 text-[15px] font-medium text-ink transition-transform hover:-translate-y-px active:translate-y-0">
-            See it in action
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 2v10M3 8l4 4 4-4" stroke="currentColor" stroke-width="1.4"/></svg>
-          </a>
-        </div>
-
-        <p class="mt-auto pt-16 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500">/ Sydney, Australia</p>
+        <p class="mt-10 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500 lg:mt-auto lg:pt-10">/ Sydney, Australia</p>
       </div>
     </section>
 
-    <!-- 2. THE PROBLEM -->
-    <section class="mx-auto max-w-6xl px-5 py-24 sm:px-8 sm:py-32">
-      <div class="reveal">
-        <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-400">/ The problem</p>
-        <h2 class="mt-5 text-4xl font-medium leading-[1.02] tracking-[-0.04em] sm:text-6xl">
-          <span class="block">You close at 6.</span>
-          <span class="block text-neutral-500">Your DMs don't.</span>
-        </h2>
-      </div>
+    <!-- 2. OUR SOLUTIONS -->
+    <section id="solutions" class="scroll-mt-16 border-t border-white/10">
+      <div class="mx-auto max-w-6xl px-5 py-24 sm:px-8 sm:py-32">
+        <div class="reveal">
+          <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-400">/ Our solutions</p>
+          <h2 class="mt-5 text-4xl font-medium leading-[1.02] tracking-[-0.04em] sm:text-6xl">
+            <span class="block">Three ways to help.</span>
+            <span class="block text-neutral-500">All built for your salon.</span>
+          </h2>
+        </div>
 
-      <div class="reveal mt-12 grid border-l border-t border-white/10 md:grid-cols-3">
-        <article class="border-b border-r border-white/10 p-6 sm:p-8">
-          <p class="font-mono text-[11px] tracking-[0.14em] text-neutral-500">01</p>
-          <h3 class="mt-10 text-xl font-medium tracking-tight sm:mt-16">DMs go unanswered after hours</h3>
-          <p class="mt-3 text-[15px] leading-relaxed text-neutral-400">Clients message at night. By morning, they've booked somewhere else.</p>
-        </article>
-        <article class="border-b border-r border-white/10 p-6 sm:p-8">
-          <p class="font-mono text-[11px] tracking-[0.14em] text-neutral-500">02</p>
-          <h3 class="mt-10 text-xl font-medium tracking-tight sm:mt-16">The same questions, all day</h3>
-          <p class="mt-3 text-[15px] leading-relaxed text-neutral-400">"How much for gel?" "Free Saturday?" Over and over, between clients.</p>
-        </article>
-        <article class="border-b border-r border-white/10 p-6 sm:p-8">
-          <p class="font-mono text-[11px] tracking-[0.14em] text-neutral-500">03</p>
-          <h3 class="mt-10 text-xl font-medium tracking-tight sm:mt-16">Missed messages, missed bookings</h3>
-          <p class="mt-3 text-[15px] leading-relaxed text-neutral-400">Every slow reply is an empty chair you could have filled.</p>
-        </article>
+        <div class="reveal mt-12 grid border-l border-t border-white/10 md:grid-cols-3">
+          <article class="flex flex-col border-b border-r border-white/10 p-6 sm:p-8">
+            <p class="font-mono text-[11px] tracking-[0.14em] text-neutral-500">01</p>
+            <div class="qh-card-fig mx-auto mt-4 w-full max-w-[300px]" data-figure="inbox"></div>
+            <h3 class="mt-4 text-xl font-medium tracking-tight">AI Receptionists</h3>
+            <p class="mt-3 text-[15px] leading-relaxed text-neutral-400">Answers your Instagram DMs day and night, shares prices and sends booking requests straight to you.</p>
+            <a href="#demo" class="mt-5 inline-flex items-center gap-2 self-start font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-300 transition-colors hover:text-white">
+              Explore the demo
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5" stroke="currentColor" stroke-width="1.1"/></svg>
+            </a>
+          </article>
+          <article class="flex flex-col border-b border-r border-white/10 p-6 sm:p-8">
+            <p class="font-mono text-[11px] tracking-[0.14em] text-neutral-500">02</p>
+            <div class="qh-card-fig mx-auto mt-4 w-full max-w-[300px]" data-figure="website"></div>
+            <h3 class="mt-4 text-xl font-medium tracking-tight">Intelligent Websites</h3>
+            <p class="mt-3 text-[15px] leading-relaxed text-neutral-400">A simple, fast website with a built-in assistant that answers questions and captures booking requests.</p>
+          </article>
+          <article class="flex flex-col border-b border-r border-white/10 p-6 sm:p-8">
+            <p class="font-mono text-[11px] tracking-[0.14em] text-neutral-500">03</p>
+            <div class="qh-card-fig mx-auto mt-4 w-full max-w-[300px]" data-figure="relay"></div>
+            <h3 class="mt-4 text-xl font-medium tracking-tight">Tailored Automation</h3>
+            <p class="mt-3 text-[15px] leading-relaxed text-neutral-400">Small automations built around how you already work, like follow-ups and booking reminders.</p>
+          </article>
+        </div>
       </div>
     </section>
 
-    <!-- 3. HOW IT WORKS -->
+    <!-- 3. HOW IT WORKS: FEATURED SOLUTION -->
     <section id="how" class="scroll-mt-16 border-t border-white/10">
       <div class="mx-auto max-w-6xl px-5 py-24 sm:px-8 sm:py-32">
         <div class="reveal">
-          <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-400">/ How it works</p>
+          <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-400">/ Featured solution — AI receptionist</p>
           <h2 class="mt-5 text-4xl font-medium leading-[1.02] tracking-[-0.04em] sm:text-6xl">
             <span class="block">Three steps.</span>
             <span class="block text-neutral-500">You stay in control.</span>
           </h2>
         </div>
 
-        <ol class="reveal mt-14 grid gap-12 md:grid-cols-3 md:gap-8">
-          <li>
-            <svg class="h-14 w-14 text-white" viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle cx="28" cy="28" r="26" stroke="currentColor" stroke-width="1"/></svg>
-            <p class="mt-8 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500">Step 01</p>
-            <h3 class="mt-3 text-xl font-medium tracking-tight">Customer DMs your salon</h3>
-            <p class="mt-2 text-[15px] leading-relaxed text-neutral-400">They ask about prices or times on Instagram, at any hour.</p>
+        <ol class="reveal mt-12 grid border-l border-t border-white/10 md:grid-cols-3">
+          <li class="border-b border-r border-white/10 p-6 sm:p-8">
+            <svg class="h-12 w-12 text-white" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10h32a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H21l-8 7v-7H8a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3Z"/><path d="M14 19h20M14 25h13"/></svg>
+            <p class="mt-10 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500">Step 01</p>
+            <h3 class="mt-3 text-xl font-medium tracking-tight">Your customer reaches out.</h3>
+            <p class="mt-2 text-[15px] leading-relaxed text-neutral-400">Customers message your business on Instagram, even outside opening hours.</p>
           </li>
-          <li>
-            <svg class="h-14 w-14 text-white" viewBox="0 0 56 56" fill="none" aria-hidden="true"><rect x="5" y="5" width="46" height="46" stroke="currentColor" stroke-width="1"/></svg>
-            <p class="mt-8 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500">Step 02</p>
-            <h3 class="mt-3 text-xl font-medium tracking-tight">AI replies with prices and availability</h3>
-            <p class="mt-2 text-[15px] leading-relaxed text-neutral-400">Straight away, using your own price list and opening hours.</p>
+          <li class="border-b border-r border-white/10 p-6 sm:p-8">
+            <svg class="h-12 w-12 text-white" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="15" width="32" height="24" rx="5"/><path d="M24 15V8"/><circle cx="24" cy="6.5" r="1.5"/><circle cx="18" cy="26" r="2"/><circle cx="30" cy="26" r="2"/><path d="M19 33h10M4 24v6M44 24v6"/></svg>
+            <p class="mt-10 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500">Step 02</p>
+            <h3 class="mt-3 text-xl font-medium tracking-tight">Your AI handles the conversation.</h3>
+            <p class="mt-2 text-[15px] leading-relaxed text-neutral-400">It answers enquiries, shares pricing and collects appointment requests.</p>
           </li>
-          <li>
-            <svg class="h-14 w-14 text-white" viewBox="0 0 56 56" fill="none" aria-hidden="true"><path d="M28 4 53 50H3L28 4Z" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg>
-            <p class="mt-8 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500">Step 03</p>
-            <h3 class="mt-3 text-xl font-medium tracking-tight">You confirm on Telegram</h3>
-            <p class="mt-2 text-[15px] leading-relaxed text-neutral-400">The booking request lands on your phone. You check it and confirm.</p>
+          <li class="border-b border-r border-white/10 p-6 sm:p-8">
+            <svg class="h-12 w-12 text-white" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="9" width="36" height="33" rx="3"/><path d="M6 18h36M15 5v8M33 5v8"/><path d="m17 30 5 5 9-10"/></svg>
+            <p class="mt-10 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500">Step 03</p>
+            <h3 class="mt-3 text-xl font-medium tracking-tight">Your team makes the decision.</h3>
+            <p class="mt-2 text-[15px] leading-relaxed text-neutral-400">Review requests, approve appointments and let the AI notify your customers.</p>
           </li>
         </ol>
       </div>
     </section>
 
-    <!-- 4. DEMO -->
+    <!-- 4. HUMAN BY DESIGN -->
+    <section id="human" class="scroll-mt-16 border-t border-white/10">
+      <div class="mx-auto max-w-6xl px-5 py-24 sm:px-8 sm:py-32">
+        <div class="reveal">
+          <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-400">/ Human by design</p>
+          <h2 class="mt-5 text-4xl font-medium leading-[1.02] tracking-[-0.04em] sm:text-6xl">
+            <span class="block">Automated.</span>
+            <span class="block text-neutral-500">Never out of your hands.</span>
+          </h2>
+          <p class="mt-6 max-w-lg text-base leading-relaxed text-neutral-300 sm:text-lg">
+            AI handles the repetitive work. Your team stays in charge of the decisions that matter.
+          </p>
+        </div>
+
+        <ul class="reveal mt-12 grid border-l border-t border-white/10 sm:grid-cols-2">
+          <li class="flex items-start gap-4 border-b border-r border-white/10 p-6 sm:p-8">
+            <svg class="h-6 w-6 shrink-0 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9"/></svg>
+            <span class="text-[15px] leading-relaxed text-neutral-200">Approve every appointment request</span>
+          </li>
+          <li class="flex items-start gap-4 border-b border-r border-white/10 p-6 sm:p-8">
+            <svg class="h-6 w-6 shrink-0 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/></svg>
+            <span class="text-[15px] leading-relaxed text-neutral-200">Take over when customers need human assistance</span>
+          </li>
+          <li class="flex items-start gap-4 border-b border-r border-white/10 p-6 sm:p-8">
+            <svg class="h-6 w-6 shrink-0 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg>
+            <span class="text-[15px] leading-relaxed text-neutral-200">Pause and resume AI assistance</span>
+          </li>
+          <li class="flex items-start gap-4 border-b border-r border-white/10 p-6 sm:p-8">
+            <svg class="h-6 w-6 shrink-0 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+            <span class="text-[15px] leading-relaxed text-neutral-200">Customised to your services, prices and business rules</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5. DEMO -->
     <section id="demo" class="scroll-mt-16 border-t border-white/10">
       <div class="mx-auto grid max-w-6xl items-center gap-12 px-5 py-24 sm:px-8 sm:py-32 md:grid-cols-2">
         <div class="reveal">
@@ -229,29 +293,61 @@
       </div>
     </section>
 
-    <!-- 5. OFFER -->
-    <section id="offer" class="scroll-mt-16 border-t border-white/10">
+    <!-- 6. GETTING STARTED (PILOT) -->
+    <section id="pilot" class="scroll-mt-16 border-t border-white/10">
       <div class="mx-auto max-w-6xl px-5 py-24 sm:px-8 sm:py-32">
         <div class="reveal">
-          <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-400">/ The offer</p>
+          <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-400">/ Getting started</p>
           <h2 class="mt-5 text-4xl font-medium leading-[1.02] tracking-[-0.04em] sm:text-6xl lg:text-7xl">
-            <span class="block">Try it free.</span>
-            <span class="block text-neutral-500">Keep it if it works.</span>
+            <span class="block">Start small.</span>
+            <span class="block text-neutral-500">See it work first.</span>
           </h2>
-          <p class="mt-6 max-w-lg text-base leading-relaxed text-neutral-300 sm:text-lg">
-            2-week free trial, then a simple monthly fee. Set up in days. Nothing gets booked without your approval.
+          <p class="mt-6 max-w-xl text-base leading-relaxed text-neutral-300 sm:text-lg">
+            We'll learn how your business runs, set the assistant up around your services and prices, and run a free 2-week pilot. If it doesn't help, no hard feelings.
           </p>
-        </div>
-
-        <div class="reveal mt-12 grid border-l border-t border-white/10 sm:grid-cols-3">
-          <div class="border-b border-r border-white/10 p-6 font-mono text-[12px] uppercase tracking-[0.14em] text-neutral-300">/ 2 weeks free</div>
-          <div class="border-b border-r border-white/10 p-6 font-mono text-[12px] uppercase tracking-[0.14em] text-neutral-300">/ Set up in days</div>
-          <div class="border-b border-r border-white/10 p-6 font-mono text-[12px] uppercase tracking-[0.14em] text-neutral-300">/ You approve every booking</div>
+          <ul class="mt-8 flex flex-wrap gap-2">
+            <li class="rounded-md border border-white/20 px-3 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-300">Free discovery chat</li>
+            <li class="rounded-md border border-white/20 px-3 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-300">Set up for your salon</li>
+            <li class="rounded-md border border-white/20 px-3 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-300">2-week pilot</li>
+          </ul>
+          <a href="#contact" class="mt-10 inline-flex items-center gap-2 rounded-md bg-white px-6 py-3.5 text-[15px] font-medium text-ink transition-transform hover:-translate-y-px">
+            Start a pilot
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg>
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- 6. CONTACT -->
+    <!-- 7. FOUNDER -->
+    <section id="founder" class="scroll-mt-16 border-t border-white/10">
+      <div class="mx-auto grid max-w-6xl items-center gap-12 px-5 py-24 sm:px-8 sm:py-32 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-16">
+        <div class="reveal">
+          <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-400">/ The founder</p>
+          <h2 class="mt-5 text-4xl font-medium leading-[1.02] tracking-[-0.04em] sm:text-6xl">
+            <span class="block">Built by someone</span>
+            <span class="block text-neutral-500">who understands AI.</span>
+          </h2>
+          <p class="mt-6 max-w-xl text-base leading-relaxed text-neutral-300 sm:text-lg">
+            Quiet Hours AI is an independent AI automation studio based in Sydney, founded by a Master of Artificial Intelligence graduate (UTS) with a background in computer science and web development. The focus is simple: practical AI that solves real problems for small businesses.
+          </p>
+        </div>
+
+        <figure class="reveal mx-auto w-full max-w-[340px] md:max-w-none">
+          <div class="relative aspect-[4/5] overflow-hidden border border-white/15 bg-white/[0.02]">
+            <!-- Placeholder, shown until images/founder.jpg exists -->
+            <div class="dots absolute inset-0 flex items-end p-5">
+              <span class="font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500">/ Photo coming soon</span>
+            </div>
+            <!-- Drop a photo at images/founder.jpg and it will appear here, in greyscale -->
+            <img src="images/founder.jpg" alt="Founder of Quiet Hours AI" loading="lazy"
+                 class="absolute inset-0 h-full w-full object-cover grayscale contrast-[1.05] brightness-90"
+                 onerror="this.remove()">
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 8. CONTACT -->
     <section id="contact" class="scroll-mt-16 border-t border-white/10">
       <div class="mx-auto max-w-6xl px-5 py-24 sm:px-8 sm:py-36">
         <div class="reveal">
@@ -276,7 +372,7 @@
     </section>
   </main>
 
-  <!-- 7. FOOTER -->
+  <!-- 9. FOOTER -->
   <footer class="border-t border-white/10">
     <div class="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-end sm:justify-between sm:px-8">
       <div>
@@ -297,6 +393,24 @@
 
       // Footer year
       document.getElementById('year').textContent = new Date().getFullYear();
+
+      // Status clock above the figure: starts at 02:14 AM and gains a minute every 6 seconds.
+      // Wraps back to 02:14 at 05:00 so the salon is always still closed. Still under reduced motion.
+      var timeEl = document.getElementById('qh-time');
+      if (timeEl) {
+        var mins = 2 * 60 + 14;
+        var showTime = function () {
+          var hh = String(Math.floor(mins / 60)).padStart(2, '0'), mm = String(mins % 60).padStart(2, '0');
+          timeEl.textContent = hh + ':' + mm;
+          timeEl.setAttribute('datetime', hh + ':' + mm);
+        };
+        showTime();
+        setInterval(function () {
+          if (reduceMQ.matches || document.hidden) return;
+          mins = mins + 1 >= 5 * 60 ? 2 * 60 + 14 : mins + 1;
+          showTime();
+        }, 6000);
+      }
 
       // Demo video: respect reduced motion
       var video = document.getElementById('demo-video');
@@ -352,9 +466,9 @@
 
         var small = w < 640;
         var cx = w / 2 + Math.sin(t * 0.11) * w * 0.02;           // slow sideways sway
-        var horizon = h * (small ? 0.6 : 0.56) + Math.sin(t * 0.17) * h * 0.012; // gentle rise and fall
+        var horizon = h * 0.16 + Math.sin(t * 0.17) * h * 0.02; // gentle rise and fall
         var pan = t * 0.9;                                          // terrain slowly flows sideways
-        var f = h * 0.42;
+        var f = h * 0.85;
         var camY = 1.15;
         var zNear = 1, zFar = 9;
         var curve = (small ? 0.5 : 0.32) / w;   // bends the horizon into a soft dome
@@ -435,5 +549,45 @@
       else if (reduceMQ.addListener) reduceMQ.addListener(onMotionChange);
     })();
   </script>
+  <!-- Hairline figures: the unchanged kernel, then hairline/figures.js (built by hairline/bundle.mjs),
+       whose figures each call hairline() below. This host replaces the Hairline test page:
+       dark only, no slider, theme switch or play button. -->
+  <script>
+    (function () {
+      var touch = window.matchMedia('(hover: none)').matches;
+      window.hairline = function (figure) {
+        var stage = document.querySelector('[data-figure="' + figure.name + '"]');
+        if (!stage || !window.HL) return;
+        var hero = stage.id === 'qh-figure';
+        var cap = hero ? document.getElementById('qh-read') : null;
+        HL.inject(document);
+        stage.setAttribute('data-hairline', figure.name);
+        stage.setAttribute('data-hairline-theme', 'dark');
+        stage.setAttribute('role', 'img');
+        stage.setAttribute('aria-label', figure.means);
+        var svg = HL.mk('svg', { viewBox: '0 0 400 320', 'aria-hidden': 'true' }, stage);
+        var text = null;
+        var read = {
+          get textContent() { return text; },
+          set textContent(v) {
+            text = v == null ? '' : String(v);
+            if (cap) cap.textContent = text === 'rest' ? '/ Your DMs, answered' : '/ ' + text;
+          }
+        };
+        figure.mount({ stage: stage, svg: svg, read: read }, figure.range[1]);
+        if (text === null) read.textContent = 'rest';
+
+        // Touch devices can't hover: play the tour slowly (each stop held twice, cards three times).
+        // The kernel's loop sleeps while a figure is off screen, so only figures in view animate.
+        if (touch && figure.tour) {
+          var slow = [], hold = hero ? 2 : 3;
+          figure.tour.forEach(function (s) { for (var k = 0; k < hold; k++) slow.push(s); });
+          HL.tour(stage, slow);
+        }
+      };
+    })();
+  </script>
+  <script defer src="hairline/kernel.js"></script>
+  <script defer src="hairline/figures.js"></script>
 </body>
 </html>

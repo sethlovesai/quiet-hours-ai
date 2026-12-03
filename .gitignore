@@ -2,3 +2,10 @@
 .vercel
 .netlify
 node_modules
+
+# Hairline tooling: local previews and look-check images, and the installed skills
+/hairline-*.html
+/hairline-*.png
+.claude/
+.agents/
+skills-lock.json
