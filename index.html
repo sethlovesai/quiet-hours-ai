@@ -70,6 +70,18 @@
       .js .reveal { opacity: 1; transform: none; transition: none; }
     }
 
+    /* Demo: one frame per screen shape; the hidden one never gets a src */
+    .demo-frame { position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.02); }
+    .demo-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #0a0a0a; }
+    .demo-frame--wide { aspect-ratio: 16 / 9; border-radius: 20px; }
+    .demo-frame--tall { aspect-ratio: 9 / 16; border-radius: 28px; width: 100%; max-width: 320px; margin: 0 auto; }
+    @media (max-width: 768px) { .demo-frame--wide { display: none; } }
+    @media (min-width: 769px) {
+      .demo-frame--tall { display: none; }
+      .demo-intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 3rem; }
+      .demo-intro > p { margin-top: 0; }
+    }
+
     /* Dotted placeholder texture for the demo frame */
     .dots {
       background-image: radial-gradient(rgba(255,255,255,0.14) 1px, transparent 1px);
@@ -261,33 +273,35 @@
 
     <!-- 5. DEMO -->
     <section id="demo" class="scroll-mt-16 border-t border-white/10">
-      <div class="mx-auto grid max-w-6xl items-center gap-12 px-5 py-24 sm:px-8 sm:py-32 md:grid-cols-2">
-        <div class="reveal">
-          <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-400">/ Demo</p>
-          <h2 class="mt-5 text-4xl font-medium leading-[1.02] tracking-[-0.04em] sm:text-6xl">
-            <span class="block">See it reply.</span>
-            <span class="block text-neutral-500">In real time.</span>
-          </h2>
+      <div class="mx-auto max-w-6xl px-5 py-24 sm:px-8 sm:py-32">
+        <div class="reveal demo-intro">
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-400">/ Demo</p>
+            <h2 class="mt-5 text-4xl font-medium leading-[1.02] tracking-[-0.04em] sm:text-6xl">
+              <span class="block">See it reply.</span>
+              <span class="block text-neutral-500">In real time.</span>
+            </h2>
+          </div>
           <p class="mt-6 max-w-sm text-base leading-relaxed text-neutral-400">
             A customer asks about prices and times. The assistant answers, then sends the booking request to the owner to approve.
           </p>
         </div>
 
-        <figure class="reveal mx-auto w-full max-w-[300px] sm:max-w-[320px]">
-          <div class="relative aspect-[9/16] overflow-hidden rounded-[28px] border border-white/15 bg-white/[0.02]">
-            <!-- Placeholder, shown until demo.mp4 exists -->
-            <div class="dots absolute inset-0 flex flex-col items-center justify-center gap-5">
-              <span class="flex h-14 w-14 items-center justify-center rounded-full border border-white/30">
-                <svg width="16" height="18" viewBox="0 0 16 18" fill="none" aria-hidden="true"><path d="M1 1.5v15L15 9 1 1.5Z" stroke="#fff" stroke-width="1"/></svg>
-              </span>
-              <span class="font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-400">Demo video coming soon</span>
-            </div>
-            <!-- Drop demo.mp4 next to index.html and it will appear here -->
-            <video id="demo-video" class="absolute inset-0 h-full w-full bg-ink object-cover"
-                   src="demo.mp4" autoplay muted loop playsinline controls preload="metadata"
-                   onerror="this.remove()">
-            </video>
+        <!-- Two cuts of the same demo. CSS shows one; JS loads and plays only the one showing. -->
+        <figure class="reveal mt-12 sm:mt-16">
+          <div class="demo-frame demo-frame--wide">
+            <video class="demo-video" data-src="demo-16x9.mp4" data-poster="images/demo-16x9-poster.jpg"
+                   autoplay muted loop playsinline preload="metadata" aria-label="Demo: the assistant replying to a customer"></video>
           </div>
+          <div class="demo-frame demo-frame--tall">
+            <video class="demo-video" data-src="demo-9x16.mp4" data-poster="images/demo-9x16-poster.jpg"
+                   autoplay muted loop playsinline preload="metadata" aria-label="Demo: the assistant replying to a customer"></video>
+          </div>
+          <noscript>
+            <div class="demo-frame demo-frame--wide">
+              <video src="demo-16x9.mp4" poster="images/demo-16x9-poster.jpg" muted loop playsinline controls preload="metadata"></video>
+            </div>
+          </noscript>
           <figcaption class="mt-4 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-400">/ Real conversation</figcaption>
         </figure>
       </div>
@@ -412,9 +426,41 @@
         }, 6000);
       }
 
-      // Demo video: respect reduced motion
-      var video = document.getElementById('demo-video');
-      if (video && reduceMQ.matches) { video.removeAttribute('autoplay'); video.pause(); }
+      // Demo video: two cuts, one shown by CSS. Only the showing one gets a src, and it
+      // loads when the section nears the screen and plays only while on screen.
+      (function () {
+        var vids = [].slice.call(document.querySelectorAll('.demo-video'));
+        if (!vids.length) return;
+        var near = false, onScreen = false;
+        vids.forEach(function (v) { v.removeAttribute('autoplay'); }); // JS decides when to play
+        function shown(v) { return v.offsetParent !== null; }
+        function sync() {
+          vids.forEach(function (v) {
+            if (!shown(v)) {
+              if (v.getAttribute('src')) { v.pause(); v.removeAttribute('src'); v.load(); }
+              return;
+            }
+            if (!v.getAttribute('poster')) v.setAttribute('poster', v.dataset.poster);
+            if (!near) return;
+            if (!v.getAttribute('src')) {
+              if (reduceMQ.matches) { v.removeAttribute('autoplay'); v.controls = true; }
+              v.src = v.dataset.src;
+            }
+            if (reduceMQ.matches) return;
+            if (onScreen && !document.hidden) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+            else v.pause();
+          });
+        }
+        if ('IntersectionObserver' in window) {
+          var fig = vids[0].closest('figure');
+          new IntersectionObserver(function (e) { if (e[0].isIntersecting) near = true; sync(); },
+            { rootMargin: '600px 0px' }).observe(fig);
+          new IntersectionObserver(function (e) { onScreen = e[0].isIntersecting; sync(); }).observe(fig);
+        } else { near = onScreen = true; }
+        window.matchMedia('(min-width: 769px)').addEventListener('change', sync);
+        document.addEventListener('visibilitychange', sync);
+        sync();
+      })();
 
       // Scroll reveal
       var reveals = document.querySelectorAll('.reveal');
